@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - EH GEN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #4158D0 0%, #C850C0 46%, #FFCC70 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 28px;
+            padding: 32px 24px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: #1a1a1a;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            background: linear-gradient(145deg, #4158D0, #C850C0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo p {
+            color: #666;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        .demo-info {
+            background: #e8f0fe;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #1a4c8c;
+            text-align: center;
+            border: 1px dashed #4158D0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 18px;
+            border: 2px solid #eaeaea;
+            border-radius: 18px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .input-group input:focus {
+            border-color: #4158D0;
+            outline: none;
+            background: white;
+            box-shadow: 0 4px 12px rgba(65,88,208,0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(145deg, #4158D0, #C850C0);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 24px 0 16px;
+            box-shadow: 0 10px 20px rgba(65,88,208,0.3);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            transform: none;
+        }
+
+        .error-box {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 20px;
+            color: #c00;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4158D0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #666;
+            text-decoration: none;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .back-link a:active {
+            color: #4158D0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo">
+            <h1>EH <span>GEN</span></h1>
+            <p>Admin Login</p>
+        </div>
+
+        <div class="demo-info">
+            <i class="fas fa-info-circle"></i>
+            Demo: admin@demo.com / 123456
+        </div>
+
+        <div class="error-box" id="errorMessage"></div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Logging in...</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="email" placeholder="Enter your email" value="admin@demo.com" required>
+            </div>
+
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" placeholder="Enter your password" value="123456" required>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+
+        <div class="back-link">
+            <a href="index.html"><i class="fas fa-arrow-left"></i> Back to Website</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCvrU7BvAZNL7wMuJh0oQ9-8HuiFOmwVIo",
+            authDomain: "eh-gen-x.firebaseapp.com",
+            databaseURL: "https://eh-gen-x-default-rtdb.firebaseio.com",
+            projectId: "eh-gen-x",
+            storageBucket: "eh-gen-x.firebasestorage.app",
+            messagingSenderId: "702774027026",
+            appId: "1:702774027026:web:e290bfadd3aa99f41549cb"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                window.location.href = 'admin.html';
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('errorMessage');
+            const loading = document.getElementById('loading');
+            const loginBtn = document.getElementById('loginBtn');
+
+            errorBox.classList.remove('show');
+            loading.classList.add('show');
+            loginBtn.disabled = true;
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                loading.classList.remove('show');
+                loginBtn.disabled = false;
+                
+                let message = 'Login failed!';
+                if (error.code === 'auth/user-not-found') message = 'User not found!';
+                else if (error.code === 'auth/wrong-password') message = 'Wrong password!';
+                else if (error.code === 'auth/invalid-email') message = 'Invalid email!';
+                else message = error.message;
+                
+                errorBox.textContent = message;
+                errorBox.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EH GEN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(145deg, #4158D0, #C850C0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .loading-card {
+            background: white;
+            padding: 40px;
+            border-radius: 32px;
+            text-align: center;
+            width: 90%;
+            max-width: 320px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4158D0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .app {
+            display: none;
+        }
+
+        .header {
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+
+        .header span {
+            color: #4158D0;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #dc3545;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 8px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 100;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #888;
+            font-size: 12px;
+            padding: 8px 0;
+            border-radius: 16px;
+            transition: all 0.3s;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            font-size: 22px;
+        }
+
+        .nav-item.active {
+            color: #4158D0;
+            background: rgba(65,88,208,0.1);
+        }
+
+        .section {
+            padding: 20px;
+            padding-bottom: 90px;
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            color: #4158D0;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .post-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .post-info {
+            padding: 15px;
+        }
+
+        .post-info h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .post-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #888;
+            flex-wrap: wrap;
+        }
+
+        .post-stats i {
+            margin-right: 5px;
+            color: #4158D0;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit, .btn-delete {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-edit {
+            background: #4158D0;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #fee;
+            color: #dc3545;
+        }
+
+        .btn-edit:active, .btn-delete:active {
+            transform: scale(0.98);
+        }
+
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #eaeaea;
+            border-radius: 18px;
+            font-size: 15px;
+            transition: 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #4158D0;
+            outline: none;
+            background: white;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .multi-section {
+            background: #f8f9fa;
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .multi-section h4 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .item-list {
+            margin-bottom: 15px;
+        }
+
+        .item-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+        }
+
+        .item-row input {
+            flex: 2;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #eaeaea;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .item-row .file-name-input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .item-row .item-type {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid #eaeaea;
+            border-radius: 12px;
+            background: white;
+            font-size: 13px;
+        }
+
+        .item-row .remove-item {
+            background: #fee;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .btn-add-item {
+            background: #4158D0;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #eaeaea;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 30px;
+            height: 30px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .file-info i {
+            margin-right: 5px;
+            color: #4158D0;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(145deg, #4158D0, #C850C0);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-save:active {
+            transform: scale(0.98);
+        }
+
+        .btn-cancel {
+            width: 100%;
+            padding: 15px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            color: #666;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .user-info i {
+            font-size: 50px;
+            color: #4158D0;
+        }
+
+        .user-details h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .user-details p {
+            color: #666;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .btn-password {
+            width: 100%;
+            padding: 16px;
+            background: #4158D0;
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .alert.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 5px solid #c62828;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-state i {
+            font-size: 60px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-card">
+            <div class="loading-spinner"></div>
+            <h3>Loading...</h3>
+            <p style="color: #666; margin-top: 10px;">Please wait</p>
+        </div>
+    </div>
+
+    <div id="app" class="app">
+        <div class="header">
+            <h2>EH <span>GEN</span></h2>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+
+        <div id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-newspaper"></i>
+                    <h3 id="totalPosts">0</h3>
+                    <p>Total Posts</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-download"></i>
+                    <h3 id="totalDownloads">0</h3>
+                    <p>Downloads</p>
+                </div>
+            </div>
+
+            <h3 style="margin: 20px 0 15px;">Recent Posts</h3>
+            <div id="recentPosts" class="posts-grid"></div>
+        </div>
+
+        <div id="posts" class="section">
+            <h3 style="margin-bottom: 15px;">All Posts</h3>
+            <div id="allPosts" class="posts-grid"></div>
+        </div>
+
+        <div id="addPost" class="section">
+            <h3 style="margin-bottom: 15px;" id="formTitle">Add New Post</h3>
+            <div class="form-container">
+                <form id="postForm">
+                    <input type="hidden" id="postId">
+                    
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="postTitle" placeholder="Enter post title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Short Description</label>
+                        <textarea id="postDescription" placeholder="Enter short description" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Content</label>
+                        <textarea id="postContent" placeholder="Enter full content" rows="5" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Features (One per line)</label>
+                        <textarea id="postFeatures" placeholder="Feature 1&#10;Feature 2&#10;Feature 3" rows="4"></textarea>
+                    </div>
+
+                    <div class="multi-section">
+                        <h4><i class="fas fa-images"></i> Images (Multiple)</h4>
+                        <div id="imageList" class="item-list"></div>
+                        <button type="button" class="btn-add-item" onclick="addImageField()">
+                            <i class="fas fa-plus"></i> Add Image
+                        </button>
+                        <div id="imagePreview" class="image-preview-grid"></div>
+                    </div>
+
+                    <div class="multi-section">
+                        <h4><i class="fas fa-file-download"></i> Download Files (Multiple)</h4>
+                        <p class="file-info"><i class="fas fa-info-circle"></i> Supports: Images, ZIP, RAR, APK, PDF, MP4, TXT, etc.</p>
+                        <div id="fileList" class="item-list"></div>
+                        <button type="button" class="btn-add-item" onclick="addFileField()">
+                            <i class="fas fa-plus"></i> Add Download File
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i> Save Post
+                    </button>
+                    
+                    <button type="button" class="btn-cancel" onclick="cancelEdit()">
+                        Cancel
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="settings" class="section">
+            <h3 style="margin-bottom: 15px;">Settings</h3>
+            <div class="settings-card">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-details">
+                        <h3 id="adminName">Admin</h3>
+                        <p id="adminEmail">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password">
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm password">
+                </div>
+
+                <button class="btn-password" onclick="changePassword()">
+                    <i class="fas fa-key"></i> Update Password
+                </button>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <button class="nav-item active" onclick="showSection('dashboard', event)">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="showSection('posts', event)">
+                <i class="fas fa-list"></i>
+                <span>Posts</span>
+            </button>
+            <button class="nav-item" onclick="showSection('addPost', event)">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add</span>
+            </button>
+            <button class="nav-item" onclick="showSection('settings', event)">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCvrU7BvAZNL7wMuJh0oQ9-8HuiFOmwVIo",
+        authDomain: "eh-gen-x.firebaseapp.com",
+        databaseURL: "https://eh-gen-x-default-rtdb.firebaseio.com",
+        projectId: "eh-gen-x",
+        storageBucket: "eh-gen-x.firebasestorage.app",
+        messagingSenderId: "702774027026",
+        appId: "1:702774027026:web:e290bfadd3aa99f41549cb"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const database = firebase.database();
+
+    let currentEditId = null;
+
+    // Check Auth
+    auth.onAuthStateChanged((user) => {
+        document.getElementById('loadingScreen').style.display = 'none';
+        
+        if (user) {
+            document.getElementById('app').style.display = 'block';
+            document.getElementById('adminName').textContent = user.email.split('@')[0];
+            document.getElementById('adminEmail').textContent = user.email;
+            loadDashboard();
+            loadPosts();
+            resetForm();
+        } else {
+            window.location.href = 'admin-login.html';
+        }
+    });
+
+    // Show Section Function
+    function showSection(sectionId, event) {
+        // Hide all sections
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        // Show selected section
+        document.getElementById(sectionId).classList.add('active');
+        
+        // Update nav active state
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        if (event) {
+            event.target.closest('.nav-item').classList.add('active');
+        }
+        
+        // If showing add post section, check if we're editing or adding
+        if (sectionId === 'addPost') {
+            if (!currentEditId) {
+                resetForm();
+                document.getElementById('formTitle').textContent = 'Add New Post';
+            }
+        }
+    }
+
+    // Reset Form Function
+    function resetForm() {
+        document.getElementById('postForm').reset();
+        document.getElementById('postId').value = '';
+        document.getElementById('formTitle').textContent = 'Add New Post';
+        currentEditId = null;
+        
+        // Clear all dynamic fields
+        document.getElementById('imageList').innerHTML = '';
+        document.getElementById('fileList').innerHTML = '';
+        document.getElementById('imagePreview').innerHTML = '';
+        
+        // Add one empty field each
+        addImageField();
+        addFileField();
+    }
+
+    // Cancel Edit Function
+    function cancelEdit() {
+        resetForm();
+        showSection('posts', { target: document.querySelector('.nav-item:nth-child(2)') });
+    }
+
+    // Add Image Field
+    function addImageField(url = '') {
+        const container = document.getElementById('imageList');
+        const uniqueId = 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.dataset.id = uniqueId;
+        div.innerHTML = `
+            <input type="url" class="image-input" placeholder="Image URL (https://...)" value="${url}" onchange="previewImage(this, '${uniqueId}')">
+            <button type="button" class="remove-item" onclick="removeImageField(this, '${uniqueId}')">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        container.appendChild(div);
+        
+        if (url) {
+            setTimeout(() => previewImage(div.querySelector('input'), uniqueId), 100);
+        }
+    }
+
+    // Preview Image
+    function previewImage(input, uniqueId) {
+        const url = input.value.trim();
+        const previewContainer = document.getElementById('imagePreview');
+        
+        let previewItem = document.querySelector(`.preview-item[data-id="${uniqueId}"]`);
+        
+        if (!url) {
+            if (previewItem) previewItem.remove();
+            return;
+        }
+
+        if (!previewItem) {
+            previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+            previewItem.setAttribute('data-id', uniqueId);
+            previewItem.innerHTML = `
+                <img src="${url}" alt="Preview" onerror="this.src='https://via.placeholder.com/150?text=Invalid+Image'">
+                <button type="button" class="remove-image" onclick="removeImageFieldByUniqueId('${uniqueId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            previewContainer.appendChild(previewItem);
+        } else {
+            previewItem.querySelector('img').src = url;
+        }
+    }
+
+    // Remove Image Field
+    function removeImageField(button, uniqueId) {
+        button.closest('.item-row').remove();
+        const previewItem = document.querySelector(`.preview-item[data-id="${uniqueId}"]`);
+        if (previewItem) previewItem.remove();
+    }
+
+    function removeImageFieldByUniqueId(uniqueId) {
+        const row = document.querySelector(`.item-row[data-id="${uniqueId}"]`);
+        if (row) row.remove();
+        const previewItem = document.querySelector(`.preview-item[data-id="${uniqueId}"]`);
+        if (previewItem) previewItem.remove();
+    }
+
+    // Add File Field
+    function addFileField(fileData = null) {
+        const container = document.getElementById('fileList');
+        const uniqueId = 'file_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.dataset.id = uniqueId;
+        
+        if (fileData) {
+            div.innerHTML = `
+                <select class="item-type">
+                    <option value="zip" ${fileData.type === 'zip' ? 'selected' : ''}>ZIP</option>
+                    <option value="rar" ${fileData.type === 'rar' ? 'selected' : ''}>RAR</option>
+                    <option value="apk" ${fileData.type === 'apk' ? 'selected' : ''}>APK</option>
+                    <option value="pdf" ${fileData.type === 'pdf' ? 'selected' : ''}>PDF</option>
+                    <option value="mp4" ${fileData.type === 'mp4' ? 'selected' : ''}>MP4</option>
+                    <option value="txt" ${fileData.type === 'txt' ? 'selected' : ''}>TXT</option>
+                    <option value="jpg" ${fileData.type === 'jpg' ? 'selected' : ''}>JPG</option>
+                    <option value="png" ${fileData.type === 'png' ? 'selected' : ''}>PNG</option>
+                    <option value="other" ${fileData.type === 'other' ? 'selected' : ''}>Other</option>
+                </select>
+                <input type="text" class="file-name-input" placeholder="File Name (e.g., Software.zip)" value="${fileData.filename || ''}">
+                <input type="url" class="file-input" placeholder="File URL (https://...)" value="${fileData.url || ''}">
+                <button type="button" class="remove-item" onclick="removeFileField(this, '${uniqueId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+        } else {
+            div.innerHTML = `
+                <select class="item-type">
+                    <option value="zip">ZIP</option>
+                    <option value="rar">RAR</option>
+                    <option value="apk">APK</option>
+                    <option value="pdf">PDF</option>
+                    <option value="mp4">MP4</option>
+                    <option value="txt">TXT</option>
+                    <option value="jpg">JPG</option>
+                    <option value="png">PNG</option>
+                    <option value="other">Other</option>
+                </select>
+                <input type="text" class="file-name-input" placeholder="File Name (e.g., Software.zip)">
+                <input type="url" class="file-input" placeholder="File URL (https://...)">
+                <button type="button" class="remove-item" onclick="removeFileField(this, '${uniqueId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+        }
+        container.appendChild(div);
+    }
+
+    function removeFileField(button, uniqueId) {
+        button.closest('.item-row').remove();
+    }
+
+    // Load Dashboard
+    function loadDashboard() {
+        database.ref('posts').once('value', (snapshot) => {
+            const posts = snapshot.val();
+            const totalPosts = posts ? Object.keys(posts).length : 0;
+            document.getElementById('totalPosts').textContent = totalPosts;
+
+            let totalDownloads = 0;
+            if (posts) {
+                Object.values(posts).forEach(post => {
+                    if (post.files) {
+                        Object.values(post.files).forEach(file => {
+                            totalDownloads += file.downloads || 0;
+                        });
+                    }
+                });
+            }
+            document.getElementById('totalDownloads').textContent = totalDownloads;
+
+            // Recent posts
+            const recent = [];
+            if (posts) {
+                Object.keys(posts).reverse().slice(0, 3).forEach(key => {
+                    recent.push({ id: key, ...posts[key] });
+                });
+            }
+            displayPosts(recent, 'recentPosts', false);
+        });
+    }
+
+    // Load All Posts
+    function loadPosts() {
+        database.ref('posts').once('value', (snapshot) => {
+            const posts = snapshot.val();
+            const allPosts = [];
+            
+            if (posts) {
+                Object.keys(posts).forEach(key => {
+                    allPosts.push({ id: key, ...posts[key] });
+                });
+            }
+            
+            displayPosts(allPosts, 'allPosts', true);
+        });
+    }
+
+    // Display Posts
+    function displayPosts(posts, containerId, showActions) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        if (posts.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>No posts yet</p>
+                </div>
+            `;
+            return;
+        }
+
+        posts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        posts.forEach(post => {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            
+            // Get first image
+            let displayImage = 'https://picsum.photos/400/200';
+            if (post.images && Object.keys(post.images).length > 0) {
+                const firstImage = Object.values(post.images)[0];
+                if (firstImage && firstImage.url) displayImage = firstImage.url;
+            }
+            
+            // Calculate stats
+            let totalDownloads = 0;
+            let fileCount = 0;
+            if (post.files) {
+                fileCount = Object.keys(post.files).length;
+                Object.values(post.files).forEach(file => {
+                    totalDownloads += file.downloads || 0;
+                });
+            }
+            
+            card.innerHTML = `
+                <img src="${displayImage}" alt="${post.title}" onerror="this.src='https://picsum.photos/400/200'">
+                <div class="post-info">
+                    <h3>${post.title || 'Untitled'}</h3>
+                    <p>${post.description || ''}</p>
+                    <div class="post-stats">
+                        <span><i class="fas fa-download"></i> ${totalDownloads}</span>
+                        <span><i class="fas fa-eye"></i> ${post.views || 0}</span>
+                        <span><i class="fas fa-images"></i> ${post.images ? Object.keys(post.images).length : 0}</span>
+                        <span><i class="fas fa-files"></i> ${fileCount}</span>
+                    </div>
+                    ${showActions ? `
+                        <div class="post-actions">
+                            <button class="btn-edit" onclick="editPost('${post.id}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn-delete" onclick="deletePost('${post.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            container.appendChild(card);
+        });
+    }
+
+    // Save Post
+    document.getElementById('postForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Collect images
+        const images = {};
+        const imageInputs = document.querySelectorAll('#imageList .image-input');
+        imageInputs.forEach((input, index) => {
+            const url = input.value.trim();
+            if (url) {
+                images[`img_${Date.now()}_${index}`] = {
+                    url: url,
+                    timestamp: Date.now()
+                };
+            }
+        });
+
+        // Collect files
+        const files = {};
+        const fileRows = document.querySelectorAll('#fileList .item-row');
+        fileRows.forEach((row, index) => {
+            const type = row.querySelector('.item-type').value;
+            const filename = row.querySelector('.file-name-input').value.trim();
+            const url = row.querySelector('.file-input').value.trim();
+            
+            if (url) {
+                let finalFilename = filename;
+                if (!finalFilename) {
+                    finalFilename = url.split('/').pop() || 'download';
+                    if (!finalFilename.includes('.')) {
+                        finalFilename = finalFilename + '.' + type;
+                    }
+                }
+                
+                files[`file_${Date.now()}_${index}`] = {
+                    type: type,
+                    url: url,
+                    filename: finalFilename,
+                    downloads: 0,
+                    timestamp: Date.now()
+                };
+            }
+        });
+
+        const postId = document.getElementById('postId').value;
+        const postData = {
+            title: document.getElementById('postTitle').value,
+            description: document.getElementById('postDescription').value,
+            content: document.getElementById('postContent').value,
+            features: document.getElementById('postFeatures').value,
+            images: images,
+            files: files,
+            timestamp: Date.now(),
+            views: 0
+        };
+
+        if (Object.keys(images).length === 0) {
+            showAlert('Please add at least one image!', 'error');
+            return;
+        }
+
+        if (postId) {
+            // Update existing post
+            database.ref(`posts/${postId}`).once('value', (snapshot) => {
+                const existing = snapshot.val() || {};
+                postData.views = existing.views || 0;
+                
+                // Preserve existing download counts
+                if (existing.files) {
+                    Object.keys(files).forEach(newFileKey => {
+                        Object.entries(existing.files).forEach(([oldFileKey, oldFile]) => {
+                            if (oldFile.url === files[newFileKey].url) {
+                                files[newFileKey].downloads = oldFile.downloads || 0;
+                            }
+                        });
+                    });
+                }
+                
+                database.ref(`posts/${postId}`).update(postData)
+                    .then(() => {
+                        showAlert('Post updated successfully!', 'success');
+                        loadDashboard();
+                        loadPosts();
+                        resetForm();
+                        currentEditId = null;
+                        showSection('posts', { target: document.querySelector('.nav-item:nth-child(2)') });
+                    })
+                    .catch(error => {
+                        showAlert('Error updating post: ' + error.message, 'error');
+                    });
+            });
+        } else {
+            // Add new post
+            database.ref('posts').push(postData)
+                .then(() => {
+                    showAlert('Post added successfully!', 'success');
+                    resetForm();
+                    loadDashboard();
+                    loadPosts();
+                    showSection('posts', { target: document.querySelector('.nav-item:nth-child(2)') });
+                })
+                .catch(error => {
+                    showAlert('Error adding post: ' + error.message, 'error');
+                });
+        }
+    });
+
+    // Edit Post Function - FIXED VERSION
+    function editPost(postId) {
+        // Show loading
+        showAlert('Loading post data...', 'success');
+        
+        // Get post data from database
+        database.ref(`posts/${postId}`).once('value', (snapshot) => {
+            const post = snapshot.val();
+            
+            if (!post) {
+                showAlert('Post not found!', 'error');
+                return;
+            }
+
+            // Set current edit ID
+            currentEditId = postId;
+            
+            // Set form values
+            document.getElementById('postId').value = postId;
+            document.getElementById('formTitle').textContent = 'Edit Post';
+            document.getElementById('postTitle').value = post.title || '';
+            document.getElementById('postDescription').value = post.description || '';
+            document.getElementById('postContent').value = post.content || '';
+            document.getElementById('postFeatures').value = post.features || '';
+            
+            // Clear existing dynamic fields
+            document.getElementById('imageList').innerHTML = '';
+            document.getElementById('fileList').innerHTML = '';
+            document.getElementById('imagePreview').innerHTML = '';
+            
+            // Load images
+            if (post.images && Object.keys(post.images).length > 0) {
+                Object.values(post.images).forEach(img => {
+                    if (img.url) {
+                        addImageField(img.url);
+                    }
+                });
+            } else {
+                addImageField();
+            }
+            
+            // Load files
+            if (post.files && Object.keys(post.files).length > 0) {
+                Object.values(post.files).forEach(file => {
+                    addFileField({
+                        type: file.type || 'zip',
+                        filename: file.filename || '',
+                        url: file.url || ''
+                    });
+                });
+            } else {
+                addFileField();
+            }
+            
+            // Navigate to add post section
+            const addPostNav = document.querySelector('.nav-item:nth-child(3)');
+            showSection('addPost', { target: addPostNav });
+            
+            showAlert('Post loaded for editing!', 'success');
+            
+        }).catch(error => {
+            showAlert('Error loading post: ' + error.message, 'error');
+        });
+    }
+
+    // Delete Post
+    function deletePost(postId) {
+        if (confirm('Are you sure you want to delete this post?')) {
+            database.ref(`posts/${postId}`).remove()
+                .then(() => {
+                    showAlert('Post deleted!', 'success');
+                    loadDashboard();
+                    loadPosts();
+                })
+                .catch(error => {
+                    showAlert('Error deleting post: ' + error.message, 'error');
+                });
+        }
+    }
+
+    // Change Password
+    // Change Password
+    function changePassword() {
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmPassword').value;
+
+        if (!newPass || !confirmPass) {
+            showAlert('Please fill both fields!', 'error');
+            return;
+        }
+
+        if (newPass !== confirmPass) {
+            showAlert('Passwords do not match!', 'error');
+            return;
+        }
+
+        if (newPass.length < 6) {
+            showAlert('Password must be at least 6 characters!', 'error');
+            return;
+        }
+
+        const user = auth.currentUser;
+        user.updatePassword(newPass)
+            .then(() => {
+                showAlert('Password updated!', 'success');
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            })
+            .catch(error => {
+                showAlert(error.message, 'error');
+            });
+    }
+
+    // Show Alert
+    function showAlert(message, type) {
+        const container = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        alert.className = `alert ${type}`;
+        alert.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            <span>${message}</span>
+        `;
+        
+        container.innerHTML = '';
+        container.appendChild(alert);
+        
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }
+
+    // Logout
+    function logout() {
+        auth.signOut();
+    }
+
+    // Make functions global
+    window.showSection = showSection;
+    window.addImageField = addImageField;
+    window.addFileField = addFileField;
+    window.removeImageField = removeImageField;
+    window.previewImage = previewImage;
+    window.removeImageFieldByUniqueId = removeImageFieldByUniqueId;
+    window.removeFileField = removeFileField;
+    window.editPost = editPost;
+    window.deletePost = deletePost;
+    window.changePassword = changePassword;
+    window.logout = logout;
+    window.cancelEdit = cancelEdit;
+    window.resetForm = resetForm;
+</script>
+</body>
+</html>
